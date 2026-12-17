@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { Chrome } from '@/components/seedit/Chrome';
 import { brandText, brandUrl, contactEmail, siteName, siteTitle, snapshotsUrl } from '@/lib/site';
 import ax from '@/styles/archive.module.css';
@@ -88,6 +89,10 @@ export default function LegalPage() {
                 snapshot replaces the previous one, which is deleted, so redacted content does not
                 stay downloadable here. Copies downloaded earlier are outside this site&apos;s
                 control.
+              </p>
+              <p>
+                See the <Link href="/faq#download">FAQ</Link> for how to download the snapshot and run
+                your own copy of this archive.
               </p>
             </section>
           ) : null}

@@ -63,6 +63,7 @@ export default async function Home({ searchParams }: Props) {
           <Sidebar>
             <SidebarSearch />
             <LargeButton href="https://seedit.app">Browse live on Seedit</LargeButton>
+            <LargeButton href="/faq#download">Download the archive</LargeButton>
             <ArchiveTitleBox health={health} />
             <CommunityList communities={communities} />
             <SidebarSubtitles />
@@ -74,6 +75,7 @@ export default async function Home({ searchParams }: Props) {
             communities
           </h1>
           <MobileLargeButton href="https://seedit.app">Browse live on Seedit</MobileLargeButton>
+          <MobileLargeButton href="/faq#download">Download the archive</MobileLargeButton>
           {page === null ? (
             <ApiDown />
           ) : (

@@ -29,11 +29,14 @@ export function SiteFooter() {
               <Link href="/search">search</Link>
             </li>
             <li>
+              <Link href="/faq">faq</Link>
+            </li>
+            <li>
               <Link href="/legal">legal</Link>
             </li>
             {snapshotsUrl ? (
               <li>
-                <Link href="/legal#snapshots">snapshots</Link>
+                <Link href="/faq#download">download archive</Link>
               </li>
             ) : null}
           </ul>
