@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Chrome } from '@/components/seedit/Chrome';
-import { apiBase } from '@/lib/api';
+import { publicApiBase } from '@/lib/api';
 import { formattedDate } from '@/lib/seedit';
 import { siteName, siteTitle, snapshotsUrl } from '@/lib/site';
 import { formatBytes, getSnapshotManifest, snapshotBase, type SnapshotManifest } from '@/lib/snapshot';
@@ -96,13 +96,14 @@ function Download({ manifest }: { manifest: SnapshotManifest | null }) {
       <SnapshotFiles manifest={manifest} base={base} />
       <p>
         Each file is gzip-compressed JSON Lines: one record per line, in the same shape as the{' '}
-        {siteName} API. To download them and check them against the manifest:
+        {siteName} API. To download them and check them against the manifest (the check uses{' '}
+        <code>jq</code>):
       </p>
       <pre className={ax.command}>
         {`curl -O ${base}comments.jsonl.gz
 curl -O ${base}communities.jsonl.gz
 curl -O ${base}manifest.json
-sha256sum comments.jsonl.gz communities.jsonl.gz
+jq -r '.files | to_entries[] | "\\(.value.sha256)  \\(.key)"' manifest.json | sha256sum -c -
 gunzip -c comments.jsonl.gz | head -n 1`}
       </pre>
       <p>
@@ -148,15 +149,16 @@ bitsocial daemon`}
           </pre>
         </li>
         <li>
-          Start the indexer. <code>config/communities.json</code> lists the communities it crawls;
-          set <code>SITE_URL</code> and <code>ALLOWED_ORIGINS</code> in <code>.env</code> to your own
-          domain.
+          Start the indexer. <code>config/communities.json</code> lists the communities it crawls.
+          Copy <code>.env.example</code> to <code>.env</code> and set <code>SITE_URL</code> and{' '}
+          <code>ALLOWED_ORIGINS</code> in it to your own domain.
           <pre className={ax.command}>
             {`git clone ${SOURCE_REPO}.git
 cd seeditarchive
-echo 'PKC_RPC_URL=ws://localhost:9138' > .env
+cp .env.example .env
+nano .env
 docker compose up -d
-curl http://127.0.0.1:4000/api/health`}
+curl http://127.0.0.1:4002/api/health`}
           </pre>
         </li>
         <li>
@@ -166,7 +168,7 @@ curl http://127.0.0.1:4000/api/health`}
             {`cd webui
 npm ci
 npm run build
-INDEXER_API=http://127.0.0.1:4000 npm start`}
+INDEXER_API=http://127.0.0.1:4002 npm start`}
           </pre>
         </li>
       </ol>
@@ -179,12 +181,14 @@ INDEXER_API=http://127.0.0.1:4000 npm start`}
         already gone before then exist only in {siteName}&apos;s snapshot, and the indexer cannot load
         a snapshot yet, so keep the snapshot files next to your copy.
       </p>
-      <p>
-        You can also build on the API without running anything:{' '}
-        <a href={`${apiBase}/api/health`}>{apiBase}</a> serves the same data as JSON to your own
-        server or scripts. The endpoints are listed in the{' '}
-        <a href={`${INDEXER_REPO}#api`}>bitsocial-indexer README</a>.
-      </p>
+      {publicApiBase ? (
+        <p>
+          You can also build on the API without running anything:{' '}
+          <a href={`${publicApiBase}/api/health`}>{publicApiBase}</a> serves the same data as JSON to
+          your own server or scripts. The endpoints are listed in the{' '}
+          <a href={`${INDEXER_REPO}#api`}>bitsocial-indexer README</a>.
+        </p>
+      ) : null}
     </section>
   );
 }

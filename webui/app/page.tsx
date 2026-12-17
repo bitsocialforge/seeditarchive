@@ -6,7 +6,7 @@ import { Feed } from '@/components/seedit/Feed';
 import { ArchiveTitleBox, CommunityList, LargeButton, MobileLargeButton, Sidebar, SidebarSearch, SidebarSubtitles } from '@/components/seedit/Sidebar';
 import { getCommunities, getHealth, getPosts } from '@/lib/api';
 import { FEED_PAGE_SIZE, feedApiQuery, feedTabs, isDefaultFeedState, parseFeedState, type RawSearchParams } from '@/lib/listing';
-import { siteName } from '@/lib/site';
+import { siteName, snapshotsUrl } from '@/lib/site';
 import ax from '@/styles/archive.module.css';
 import layout from '@/styles/seedit/components/feed-layout.module.css';
 
@@ -63,7 +63,7 @@ export default async function Home({ searchParams }: Props) {
           <Sidebar>
             <SidebarSearch />
             <LargeButton href="https://seedit.app">Browse live on Seedit</LargeButton>
-            <LargeButton href="/faq#download">Download the archive</LargeButton>
+            {snapshotsUrl ? <LargeButton href="/faq#download">Download the archive</LargeButton> : null}
             <ArchiveTitleBox health={health} />
             <CommunityList communities={communities} />
             <SidebarSubtitles />
@@ -75,7 +75,7 @@ export default async function Home({ searchParams }: Props) {
             communities
           </h1>
           <MobileLargeButton href="https://seedit.app">Browse live on Seedit</MobileLargeButton>
-          <MobileLargeButton href="/faq#download">Download the archive</MobileLargeButton>
+          {snapshotsUrl ? <MobileLargeButton href="/faq#download">Download the archive</MobileLargeButton> : null}
           {page === null ? (
             <ApiDown />
           ) : (
