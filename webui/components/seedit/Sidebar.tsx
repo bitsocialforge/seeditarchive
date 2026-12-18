@@ -42,14 +42,24 @@ export function SidebarSearch({ defaultValue = '' }: { defaultValue?: string }) 
   );
 }
 
-/** Seedit's large sidebar button (with its nub), as a real link into Seedit. */
+/**
+ * Seedit's large sidebar button (with its nub): a real link into Seedit, or a
+ * page of this archive when `href` is a path.
+ */
 export function LargeButton({ href, children }: { href: string; children: ReactNode }) {
-  return (
+  const button = (
+    <div className={styles.largeButton}>
+      {children}
+      <div className={styles.nub} />
+    </div>
+  );
+  return href.startsWith('/') ? (
+    <Link href={href} className={ax.blockLink}>
+      {button}
+    </Link>
+  ) : (
     <a href={href} {...SEEDIT_LINK} className={ax.blockLink}>
-      <div className={styles.largeButton}>
-        {children}
-        <div className={styles.nub} />
-      </div>
+      {button}
     </a>
   );
 }

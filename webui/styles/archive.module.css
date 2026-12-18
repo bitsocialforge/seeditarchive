@@ -341,6 +341,38 @@
   margin-bottom: 0.5em;
 }
 
+/* The FAQ's lists and shell commands, inside Seedit's static-page prose. */
+.faq ul,
+.faq ol {
+  margin: 5px 0 13px;
+  padding-left: 2em;
+  line-height: 20px;
+}
+
+.faq ul {
+  list-style: disc;
+}
+
+.faq ol {
+  list-style: decimal;
+}
+
+.faq li {
+  margin-bottom: 4px;
+}
+
+.command {
+  margin: 5px 0 13px;
+  padding: 5px 10px;
+  overflow-x: auto;
+  font-family: monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre;
+  border: 1px solid var(--code-border);
+  background-color: var(--code-background);
+}
+
 /* Seedit's Label stamp beside a title rather than in a buttons row. */
 .inlineLabel {
   display: inline-block;
