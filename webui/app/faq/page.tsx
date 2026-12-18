@@ -118,6 +118,9 @@ jq -r '.files | to_entries[] | "\\(.value.sha256)  \\(.key)"' manifest.json | sh
 }
 
 function RunYourOwn() {
+  // A new copy starts from this archive's latest snapshot when it publishes one.
+  const snapshot = snapshotsUrl ? snapshotBase(snapshotsUrl) : '';
+  const importLine = snapshot ? `\ndocker compose run --rm server node dist/import-snapshot.js ${snapshot}` : '';
   return (
     <section id="run-your-own">
       <h2>{SECTIONS[1].title}</h2>
@@ -157,7 +160,7 @@ bitsocial daemon`}
             {`git clone ${SOURCE_REPO}.git
 cd seeditarchive
 cp .env.example .env
-nano .env
+nano .env${importLine}
 docker compose up -d
 curl http://127.0.0.1:4002/api/health`}
           </pre>
@@ -177,11 +180,17 @@ INDEXER_API=http://127.0.0.1:4002 npm start`}
         <a href={`${SOURCE_REPO}/blob/master/DEPLOY.md`}>DEPLOY.md</a> covers the rest of a public
         setup: TLS, DNS, hosting the web UI and publishing your own daily snapshots.
       </p>
-      <p>
-        A new copy starts empty and archives the communities from the day it starts. Posts that were
-        already gone before then exist only in {siteName}&apos;s snapshot, and the indexer cannot load
-        a snapshot yet, so keep the snapshot files next to your copy.
-      </p>
+      {snapshot ? (
+        <p>
+          The <code>import-snapshot</code> line loads {siteName}&apos;s latest snapshot into the new
+          database, so your copy also keeps the posts that are already gone from the communities. It
+          checks every file against the snapshot&apos;s manifest and refuses a database that already
+          holds anything, so run it before the first <code>docker compose up</code>. Without it, a new
+          copy archives the communities only from the day it starts.
+        </p>
+      ) : (
+        <p>A new copy starts empty and archives the communities from the day it starts.</p>
+      )}
       {publicApiBase ? (
         <p>
           You can also build on the API without running anything:{' '}
