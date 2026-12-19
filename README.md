@@ -1,19 +1,42 @@
-# Seedit Archive
+<h1 align="center">
+  <a href="https://seeditarchive.org/">
+    <picture>
+      <source media="(prefers-reduced-motion: no-preference)" srcset="docs/readme/seeditarchive.svg#file">
+      <img src="docs/readme/seeditarchive.svg" alt="Seedit Archive" width="100%">
+    </picture>
+  </a>
+</h1>
 
-The permanent public archive and search engine for
-[Seedit](https://seedit.app) communities —
-**[seeditarchive.org](https://seeditarchive.org)**, a
-[Bitsocial Forge](https://bitsocialforge.com) product.
+<p align="center">Full-text search across public <a href="https://seedit.app">Seedit</a> communities.</p>
 
-Seedit is a peer-to-peer client: it can open any community when a user already
-knows its address, but it does not have a global content index. Seedit Archive
-crawls the maintained Seedit discovery set continuously, keeps posts searchable
-after they leave active community pages, and renders server-side pages for
-search engines and durable public links.
+<p align="center">
+  <strong><a href="https://seeditarchive.org/search">Search the archive</a></strong> ·
+  <a href="https://seeditarchive.org/communities/directories">Community directories</a> ·
+  <a href="https://seeditarchive.org/faq#download">Daily snapshot</a> ·
+  <a href="#local-development">Run locally</a>
+</p>
 
-The archive API is also the integration seam for Seedit's in-app full-text
-search: the Seedit client's search bar queries this instance instead of turning
-Seedit itself into a centralized crawler.
+**Pancakes or waffles?** [Search for “pancakes”](https://seeditarchive.org/search?q=pancakes)
+and you’ll find both the AskSeedit question and a reply that takes sides.
+
+[![Seedit Archive shows “Pancakes or waffles?” under posts and a matching comment below it](docs/readme/search.png)](https://seeditarchive.org/search?q=pancakes)
+
+<details>
+<summary>See the question and reply together</summary>
+
+[![The archived AskSeedit post with its comment, permalink and View on Seedit link](docs/readme/comments.png)](https://seeditarchive.org/c/QmVZ62VuHYXavTwe9UN2kSMGy9SxxvYDn6jBfg4FpRPrfi)
+
+[Open the archived conversation](https://seeditarchive.org/c/QmVZ62VuHYXavTwe9UN2kSMGy9SxxvYDn6jBfg4FpRPrfi)
+
+</details>
+
+Seedit can open any community by address. To find a post when you don’t know
+where it was published, Seedit’s search bar queries the same read-only API
+as this archive.
+
+[Bitsocial Forge](https://bitsocialforge.com) continuously indexes communities
+on Seedit’s discovery lists. Server-rendered pages give posts stable links
+and keep them searchable after they leave the active feed.
 
 ## Crawl scope
 
