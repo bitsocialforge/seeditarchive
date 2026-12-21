@@ -1,3 +1,6 @@
+import { isOldInterface } from '@/lib/interface';
+import { InterfaceSettings, ModernChrome } from './ModernChrome';
+import type { SearchState } from '@/lib/listing';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { getCommunities } from '@/lib/api';
@@ -79,6 +82,8 @@ async function TopBar({ active }: { active?: string }) {
 function ArchiveBar() {
   return (
     <div className={accountBar.content}>
+      <InterfaceSettings old />
+      <span className={accountBar.separator}>|</span>
       <span className={accountBar.user}>
         <Link href="/legal">read-only archive</Link>
       </span>
@@ -100,7 +105,8 @@ function TabItems({ tabs }: { tabs: Tab[] }) {
   ));
 }
 
-interface ChromeProps {
+export interface ChromeProps {
+  search?: SearchState;
   /** Top bar selection: 'home', a short route's code, or a community address. */
   active?: string;
   /** Seedit's span.pageName beside the logo. */
@@ -115,7 +121,9 @@ interface ChromeProps {
  * (src/components/header/header.tsx). Seedit picks the desktop or mobile tab
  * row in JavaScript at 640px; both are rendered here and one is hidden by CSS.
  */
-export function Chrome({ active, pageName, pageNameIsHeading = false, tabs = [] }: ChromeProps) {
+export async function Chrome(props: ChromeProps) {
+  if (!(await isOldInterface())) return <ModernChrome {...props} />;
+  const { active, pageName, pageNameIsHeading = false, tabs = [] } = props;
   const PageName = pageNameIsHeading ? 'h1' : 'span';
   return (
     <>

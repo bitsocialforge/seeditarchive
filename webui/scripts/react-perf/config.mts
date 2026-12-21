@@ -88,6 +88,20 @@ const config: PerfConfig = {
             await page.getByRole('link', { name: threadTitle, exact: true }).waitFor();
             await waitForHydration(page);
           }, documentHydrationBudget, { navigation: true });
+
+          // Outside the measured search phase, exercise both server-rendered interfaces
+          // on the same non-default URL and verify the preference survives a fresh request.
+          for (const mode of ['Old school', 'Modern']) {
+            await page.getByRole('button', { name: 'Settings', exact: true }).click();
+            await page.getByRole('button', { name: mode, exact: true }).click();
+            const shell = page.locator(mode === 'Modern' ? '.modern' : '.classic');
+            await shell.waitFor();
+            await page.reload();
+            await shell.waitFor();
+            assert.equal(page.url(), `${origin}/search?q=needle`);
+            assert.equal(await page.getByLabel('Search the archive').inputValue(), 'needle');
+            await expectPosts(page, 1);
+          }
         },
       },
     ],

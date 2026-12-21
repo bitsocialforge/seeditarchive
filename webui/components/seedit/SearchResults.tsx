@@ -1,3 +1,4 @@
+import { isOldInterface } from '@/lib/interface';
 import Link from 'next/link';
 import { getCommentMeta } from '@/lib/comment-meta';
 import { getHighlightSegments, getHighlightTerms } from '@/lib/highlight';
@@ -12,7 +13,7 @@ import searchBar from '@/styles/seedit/components/search-bar.module.css';
 import styles from '@/styles/seedit/components/search-result.module.css';
 import { EmptyFeedMessage } from './Feed';
 import { Flair } from './Labels';
-import { TimeAgo } from './PostRow';
+import { PostDate } from './PostRow';
 import { Thumbnail } from './Thumbnail';
 
 /** Seedit's HighlightedText: matches are <mark> elements, rendered as React text (never markup). */
@@ -23,7 +24,8 @@ function HighlightedText({ text, terms }: { text: string; terms: string[] }) {
 }
 
 /** Seedit's search pane (search-bar.tsx, variant "page") as a native GET form. */
-export function SearchPane({ state }: { state: SearchState }) {
+export async function SearchPane({ state }: { state: SearchState }) {
+  if (!(await isOldInterface())) return null;
   return (
     <div className={searchBar.searchPane}>
       <h2 className={searchBar.searchPaneTitle}>search</h2>
@@ -103,7 +105,7 @@ function SearchResultExcerpt({ id, content, terms }: { id: string; content: stri
   if (!clipped) {
     return (
       <div className={styles.expando}>
-        <div className={styles.body}>
+        <div className={`${styles.body} result-body`}>
           <HighlightedText text={content} terms={terms} />
         </div>
       </div>
@@ -113,7 +115,7 @@ function SearchResultExcerpt({ id, content, terms }: { id: string; content: stri
     <>
       <input type="checkbox" id={id} className={`${ax.toggle} ${ax.excerptToggle}`} aria-label="show the whole excerpt" />
       <div className={`${styles.expando} ${styles.collapsedExpando} ${ax.excerpt}`}>
-        <div className={styles.body}>
+        <div className={`${styles.body} result-body`}>
           <HighlightedText text={content} terms={terms} />
         </div>
       </div>
@@ -130,7 +132,7 @@ function SearchResultMeta({ comment, nsfw, path }: { comment: Comment; nsfw: boo
   const score = (comment.upvote_count ?? 0) - (comment.downvote_count ?? 0);
   const authorName = isTombstone(comment) ? '' : comment.author_name?.trim() || getShortAddress(comment.author_address);
   return (
-    <div className={styles.meta}>
+    <div className={`${styles.meta} result-meta`}>
       {nsfw ? (
         <>
           <span className={`${styles.stamp} ${styles.nsfwStamp}`}>nsfw</span>{' '}
@@ -148,7 +150,7 @@ function SearchResultMeta({ comment, nsfw, path }: { comment: Comment; nsfw: boo
         </>
       )}
       <span>
-        submitted <TimeAgo timestamp={comment.timestamp} />
+        submitted <PostDate timestamp={comment.timestamp} />
       </span>{' '}
       {authorName ? <span>by {authorName}</span> : null}{' '}
       <span>
@@ -185,9 +187,9 @@ export function SearchResultPost({ comment, terms }: { comment: Comment; terms: 
   const path = postPath(comment.cid);
 
   return (
-    <div className={`${styles.result} ${showsThumbnail ? styles.hasThumbnail : ''}`}>
+    <div className={`${styles.result} search-result ${showsThumbnail ? styles.hasThumbnail : ''}`}>
       {showsThumbnail ? (
-        <div className={styles.thumbnail}>
+        <div className={`${styles.thumbnail} ${hasMedia ? '' : 'placeholder-thumb'}`}>
           <Thumbnail
             media={media}
             href={path}
@@ -235,8 +237,8 @@ export function SearchResultGroup({ state, posts, total, pageSize }: SearchResul
   const hasNext = (state.page - 1) * pageSize + posts.length < total && posts.length > 0;
   const hasPrev = state.page > 1;
   return (
-    <div className={styles.group}>
-      <header className={styles.groupHeader}>
+    <div className={`${styles.group} result-group`}>
+      <header className={`${styles.groupHeader} result-heading`}>
         <h2 className={`${styles.groupHeaderLabel} ${ax.groupHeading}`}>posts</h2>
         <div className={styles.groupHeaderMenus}>
           <SearchResultMenus state={state} />

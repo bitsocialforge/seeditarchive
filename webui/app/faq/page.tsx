@@ -214,7 +214,7 @@ export default async function FaqPage() {
   return (
     <>
       <Chrome pageNameIsHeading pageName={<span className={header.lowercase}>FAQ</span>} />
-      <div className={staticPage.content}>
+      <div className={`${staticPage.content} document-page`}>
         <article className={`${staticPage.about} ${ax.legal} ${ax.faq}`}>
           <Toc />
           <p>Downloading {siteName} and running your own copy.</p>

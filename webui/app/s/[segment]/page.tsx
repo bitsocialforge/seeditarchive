@@ -64,12 +64,12 @@ export default async function CodePage({ params, searchParams }: Params) {
         pageName={<Link href={basePath}>{dir.title}</Link>}
         tabs={feedTabs(basePath, state)}
       />
-      <div className={layout.content}>
+      <div className={`${layout.content} archive-page`}>
         {page === null ? (
           <ApiDown />
         ) : (
           <>
-            <div className={layout.sidebar}>
+            <div className={`${layout.sidebar} rail`}>
               <Sidebar>
                 <SidebarSearch />
                 <LargeButton href={seeditCodeUrl(dir.code)}>Open in Seedit</LargeButton>

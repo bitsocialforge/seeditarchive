@@ -22,7 +22,7 @@ export default function LegalPage() {
   return (
     <>
       <Chrome pageNameIsHeading pageName={<span className={header.lowercase}>Legal</span>} />
-      <div className={staticPage.content}>
+      <div className={`${staticPage.content} document-page`}>
         <article className={`${staticPage.about} ${ax.legal}`}>
           <p>Archive policy for this instance.</p>
 

@@ -1,3 +1,5 @@
+import { isOldInterface } from '@/lib/interface';
+import { CommentIcon, ExternalLinkIcon, UpvoteIcon } from './Icons';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { type CommentMeta, getCommentMeta } from '@/lib/comment-meta';
@@ -5,6 +7,7 @@ import { getHasThumbnail, getMediaInfo, type MediaInfo } from '@/lib/media';
 import { communityPath, isLiveUpstream, postPath, SEEDIT_LINK, seeditCommunityUrl, seeditPostUrl } from '@/lib/paths';
 import { commentCount, postTitle } from '@/lib/post-display';
 import {
+  formattedDate,
   formatScore,
   getHostname,
   getPostScore,
@@ -42,11 +45,11 @@ export function Author({ post, className }: { post: Comment; className?: string 
   );
 }
 
-/** Seedit's "N units ago" with the full UTC timestamp on hover. */
-export function TimeAgo({ timestamp }: { timestamp: number }) {
+/** Use calendar dates in the archive view and relative times in the classic layout. */
+export async function PostDate({ timestamp }: { timestamp: number }) {
   return (
     <time dateTime={isoDate(timestamp)} title={utcTimestamp(timestamp)}>
-      {timeAgo(timestamp)}
+      {await isOldInterface() ? timeAgo(timestamp) : formattedDate(timestamp)}
     </time>
   );
 }
@@ -103,17 +106,17 @@ function MediaPreview({ media }: { media: MediaInfo }) {
 }
 
 /** Seedit's Expando: media preview and the self text in its rounded markdown box. */
-function PostExpando({ view, id }: { view: PostView; id: string }) {
+function PostExpando({ view, id, collapsible = false }: { view: PostView; id: string; collapsible?: boolean }) {
   return (
-    <div className={`${expando.expando} ${view.canExpand ? ax.collapsible : ''} ${ax.expandoRow}`} id={id}>
+    <div className={`${expando.expando} ${collapsible ? ax.collapsible : ''} ${ax.expandoRow}`} id={id}>
       {view.previewable && view.media ? (
-        <div className={expando.mediaPreview}>
+        <div className={`${expando.mediaPreview} post-media`}>
           <MediaPreview media={view.media} />
         </div>
       ) : null}
       {view.content || view.tombstone ? (
         <div className={expando.usertext}>
-          <div className={expando.markdown}>
+          <div className={`${expando.markdown} post-text`}>
             {view.tombstone ? <TombstoneNote comment={view.post} /> : <Markdown content={view.content ?? ''} />}
           </div>
         </div>
@@ -170,7 +173,7 @@ function TitleLine({ view, isPostPage }: { view: PostView; isPostPage: boolean }
 function Tagline({ post, meta, showCommunity }: { post: Comment; meta: CommentMeta; showCommunity: boolean }) {
   return (
     <div className={styles.tagline}>
-      submitted <TimeAgo timestamp={post.timestamp} /> by <Author post={post} className={`${styles.author} ${ax.taglineText}`} />
+      submitted <PostDate timestamp={post.timestamp} /> by <Author post={post} className={`${styles.author} ${ax.taglineText}`} />
       {showCommunity ? (
         <>
           {' '}
@@ -253,8 +256,9 @@ interface PostRowProps {
  * buttons that make sense read-only. The expand toggle is a checkbox, so a
  * post opens without JavaScript.
  */
-export function PostRow({ post, rank, showCommunity = true, isPostPage = false }: PostRowProps) {
+export async function PostRow({ post, rank, showCommunity = true, isPostPage = false }: PostRowProps) {
   const view = getPostView(post, isPostPage);
+  if (!(await isOldInterface())) return <ModernPost view={view} showCommunity={showCommunity} isPostPage={isPostPage} />;
   const toggleId = `x-${post.cid}`;
   return (
     <div className={`${styles.content} post-row`}>
@@ -296,11 +300,92 @@ export function PostRow({ post, rank, showCommunity = true, isPostPage = false }
                 <Tagline post={post} meta={view.meta} showCommunity={showCommunity} />
                 <PostButtons post={post} meta={view.meta} />
               </div>
-              {view.hasExpando ? <PostExpando view={view} id={`${toggleId}-content`} /> : null}
+              {view.hasExpando ? <PostExpando view={view} collapsible={view.canExpand} id={`${toggleId}-content`} /> : null}
             </div>
           </div>
         </div>
       </div>
     </div>
+  );
+}
+
+function feedPreview({ post, meta, content }: PostView, title: string) {
+  if (meta.nsfw || meta.spoiler || !post.title || content?.trim() === title) return null;
+  return content;
+}
+
+function ModernActions({ post, meta }: { post: Comment; meta: CommentMeta }) {
+  const live = isLiveUpstream(post);
+  const score = getPostScore(post.upvote_count, post.downvote_count);
+  const upstream = live ? seeditPostUrl(post.community_address, post.cid) : seeditCommunityUrl(post.community_address);
+  return (
+    <ul className="post-actions">
+      <li title="Score"><UpvoteIcon size={16} />{score === '•' ? 0 : formatScore(score)}</li>
+      <li>
+        <Link href={postPath(post.cid)}>
+          <CommentIcon size={16} />{post.reply_count ? commentCount(post.reply_count) : '0 comments'}
+        </Link>
+      </li>
+      <li>
+        <a href={upstream} {...SEEDIT_LINK}>
+          {live ? 'View on Seedit' : 'Open community'} <ExternalLinkIcon size={14} />
+        </a>
+      </li>
+      {meta.pinned && <li>Pinned</li>}
+      {postLabels(post, meta)}
+    </ul>
+  );
+}
+
+function ModernTitle({ view, isPostPage }: { view: PostView; isPostPage: boolean }) {
+  const { post, meta, media, link } = view;
+  const path = postPath(post.cid);
+  const title = postTitle(post);
+  const Title = isPostPage ? 'h1' : 'h2';
+  return (
+    <>
+      {!isPostPage && view.hasThumbnail && (
+        <div className="post-thumb">
+          <Thumbnail media={media} href={path} isLink={false} isText={false} isNsfw={meta.nsfw} isSpoiler={meta.spoiler}
+            linkWidth={meta.linkWidth} linkHeight={meta.linkHeight} />
+        </div>
+      )}
+      <Title>
+        {isPostPage && link ? <a className="post-title" href={link} target="_blank" rel={UGC_REL}>{title}</a>
+          : <Link className="post-title" href={path}>{title}</Link>}
+        {meta.flair && <> <Flair flair={meta.flair} /></>}
+      </Title>
+      {link && <a className="post-domain" href={link} target="_blank" rel={UGC_REL}>{getHostname(link)} <ExternalLinkIcon size={13} /></a>}
+    </>
+  );
+}
+
+function ModernPost({ view, showCommunity, isPostPage }: { view: PostView; showCommunity: boolean; isPostPage: boolean }) {
+  const { post, meta } = view;
+  const community = getShortDisplayAddress(post.community_address);
+  const preview = isPostPage ? null : feedPreview(view, postTitle(post));
+  const expandable = view.previewable || Boolean(view.content && (!preview || preview.length > 140));
+  return (
+    <article className="post-row">
+      <div className="byline">
+        {showCommunity && (
+          <Link href={communityPath(post.community_address)}>
+            <span className="topic-icon">{community.slice(0, 1)}</span> s/{community}
+          </Link>
+        )}
+        <Author post={post} />
+        <time dateTime={isoDate(post.timestamp)} title={utcTimestamp(post.timestamp)}>{formattedDate(post.timestamp)}</time>
+      </div>
+      <ModernTitle view={view} isPostPage={isPostPage} />
+      {preview && <div className="preview">{preview.length > 140 ? preview.slice(0, 140) + '…' : <Markdown content={preview} />}</div>}
+      {isPostPage && view.hasExpando && <PostExpando view={view} id={`x-${post.cid}-content`} />}
+      <ModernActions post={post} meta={meta} />
+      {!isPostPage && expandable && (
+        <details className="read-post">
+          <summary><span>Show full post</span><span>Collapse post</span></summary>
+          <PostExpando view={view} id={`x-${post.cid}-content`} />
+        </details>
+      )}
+    </article>
   );
 }

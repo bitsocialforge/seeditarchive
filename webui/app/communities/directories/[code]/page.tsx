@@ -31,7 +31,7 @@ export default async function DirectoryPage({ params }: Params) {
     return (
       <>
         {chrome}
-        <div className={layout.content}>
+        <div className={`${layout.content} archive-page`}>
           <ApiDown />
         </div>
       </>
@@ -42,8 +42,8 @@ export default async function DirectoryPage({ params }: Params) {
   return (
     <>
       {chrome}
-      <div className={layout.content}>
-        <div className={layout.sidebar}>
+      <div className={`${layout.content} archive-page`}>
+        <div className={`${layout.sidebar} rail`}>
           <Sidebar>
             <SidebarSearch />
             <LargeButton href={seeditCodeUrl(dir.code)}>Open in Seedit</LargeButton>

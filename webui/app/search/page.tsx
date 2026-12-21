@@ -32,16 +32,16 @@ export default async function SearchPage({ searchParams }: SearchParams) {
 
   return (
     <>
-      <Chrome pageNameIsHeading pageName={<span className={header.lowercase}>search results</span>} />
-      <div className={layout.content}>
-        <div className={layout.sidebar}>
+      <Chrome search={state} pageNameIsHeading pageName={<span className={header.lowercase}>search results</span>} />
+      <div className={`${layout.content} archive-page`}>
+        <div className={`${layout.sidebar} rail`}>
           <Sidebar>
             <ArchiveTitleBox health={health} />
             <CommunityList communities={communitiesRes?.communities ?? []} />
             <SidebarSubtitles />
           </Sidebar>
         </div>
-        <div className={view.listing}>
+        <div className={`${view.listing} results`}>
           <SearchPane state={state} />
           {apiDown ? <ApiDown /> : null}
           {state.query && result ? (
