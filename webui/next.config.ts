@@ -4,10 +4,16 @@ import type { NextConfig } from 'next';
 
 const profiling = process.env.NEXT_PUBLIC_REACT_PERF === '1';
 
+const directoryRoutes = ['/communities/directories', '/communities/directories/:code'];
+
 const nextConfig: NextConfig = {
+  // Shared proxies see the public URL before Next chooses the cached variant.
+  async headers() {
+    return directoryRoutes.map((source) => ({ source, headers: [{ key: 'Cache-Control', value: 'private, no-store' }] }));
+  },
   // Keep the public directory URLs stable and cache both interfaces independently.
   async rewrites() {
-    return ['/communities/directories', '/communities/directories/:code'].flatMap((source) => [
+    return directoryRoutes.flatMap((source) => [
       { source, has: [{ type: 'cookie', key: 'seeditarchive-ui', value: 'old' }], destination: '/ui/old' + source },
       { source, destination: '/ui/modern' + source },
     ]);
