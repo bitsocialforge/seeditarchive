@@ -11,7 +11,7 @@ import tools from '@/styles/seedit/components/comment-tools.module.css';
 import styles from '@/styles/seedit/components/reply.module.css';
 import { Flair, Label } from './Labels';
 import { Markdown } from './Markdown';
-import { TimeAgo } from './PostRow';
+import { PostDate } from './PostRow';
 import { TombstoneNote } from './Tombstone';
 import { Thumbnail } from './Thumbnail';
 
@@ -87,7 +87,7 @@ function ReplyTagline({ node, meta, toggleId, postCid, submitterAddress }: Tagli
   const { reply, descendantCount } = node;
   const score = getReplyScore(reply.upvote_count, reply.downvote_count);
   return (
-    <p className={styles.tagline}>
+    <p className={`${styles.tagline} reply-meta`}>
       <label htmlFor={toggleId} className={styles.expand}>
         <span className={ax.whenUnchecked} aria-hidden>
           [–]
@@ -100,7 +100,7 @@ function ReplyTagline({ node, meta, toggleId, postCid, submitterAddress }: Tagli
       <ReplyAuthor reply={reply} submitterAddress={submitterAddress} postCid={postCid} />
       <span className={`${styles.score} ${ax.collapsedMuted}`}>{score === 1 ? '1 point' : `${formatScore(score)} points`}</span>{' '}
       <span className={`${styles.time} ${ax.collapsedMuted}`}>
-        <TimeAgo timestamp={reply.timestamp} />
+        <PostDate timestamp={reply.timestamp} />
       </span>
       {meta.pinned ? <span className={styles.pinned}> - stickied comment</span> : null}
       <span className={`${styles.children} ${ax.whenChecked} ${ax.collapsedMuted}`}>
@@ -121,7 +121,7 @@ function ReplyText({ reply, meta, highlighted }: { reply: Comment; meta: Comment
   const tombstone = isTombstone(reply);
   const mdClass = `${styles.md} ${highlighted ? styles.highlightContent : ''} ${tombstone ? styles.removedOrDeletedContent : ''}`;
   return (
-    <div className={`${styles.usertext} ${ax.replyContent}`}>
+    <div className={`${styles.usertext} reply-text ${ax.replyContent}`}>
       {tombstone ? null : <ReplyMedia reply={reply} meta={meta} />}
       <div className={mdClass}>
         {tombstone ? <TombstoneNote comment={reply} variant="reply" /> : reply.content ? <Markdown content={reply.content} /> : null}
@@ -138,7 +138,7 @@ function ReplyText({ reply, meta, highlighted }: { reply: Comment; meta: Comment
 function ReplyButtons({ reply, meta }: { reply: Comment; meta: CommentMeta }) {
   if (isTombstone(reply)) return null;
   return (
-    <ul className={`${tools.buttons} ${tools.buttonsReply}`}>
+    <ul className={`${tools.buttons} reply-links ${tools.buttonsReply}`}>
       {meta.spoiler ? <Label color="black" text="spoiler" first /> : null}
       {meta.nsfw ? <Label color="red" text="nsfw" first={!meta.spoiler} /> : null}
       <li className={`${tools.button} ${meta.spoiler || meta.nsfw ? '' : tools.firstButton}`}>
@@ -176,9 +176,9 @@ export function Reply({ node, depth, postCid, submitterAddress, highlightCid }: 
   const nested = depth < MAX_DEPTH;
   return (
     <div className="reply" id={reply.cid}>
-      <div className={`${styles.replyWrapper} ${depth > 0 ? styles.nested : ''} ${ax.relative}`}>
+      <div className={`${styles.replyWrapper} reply-wrap ${depth > 0 ? styles.nested : ''} ${ax.relative}`}>
         <input type="checkbox" id={toggleId} className={`${ax.toggle} ${ax.collapseToggle}`} />
-        <div className={`${styles.midcol} ${isTombstone(reply) ? styles.hiddenMidcol : ''} ${ax.replyMidcol}`} aria-hidden>
+        <div className={`${styles.midcol} reply-votes ${isTombstone(reply) ? styles.hiddenMidcol : ''} ${ax.replyMidcol}`} aria-hidden>
           <div className={`${styles.arrow} ${styles.arrowUp} ${ax.inert}`} />
           <div className={`${styles.arrow} ${styles.arrowDown} ${ax.inert}`} />
         </div>

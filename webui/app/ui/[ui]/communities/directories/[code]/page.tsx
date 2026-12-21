@@ -1,3 +1,4 @@
+import { ArchiveShell } from '@/components/ArchiveShell';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -6,12 +7,16 @@ import { Chrome } from '@/components/seedit/Chrome';
 import { DirectoryCandidates } from '@/components/seedit/Directories';
 import { DirectoryTitleBox, LargeButton, MobileLargeButton, Sidebar, SidebarSearch } from '@/components/seedit/Sidebar';
 import { getCommunities } from '@/lib/api';
-import { type Directory, directoryListPath, getDirectory, seeditCodeUrl } from '@/lib/directories';
+import { type Directory, directories, directoryListPath, getDirectory, seeditCodeUrl } from '@/lib/directories';
 import layout from '@/styles/seedit/components/feed-layout.module.css';
 
 export const revalidate = 300;
 
-type Params = { params: Promise<{ code: string }> };
+export function generateStaticParams() {
+  return directories.map(({ code }) => ({ code }));
+}
+
+type Params = { params: Promise<{ ui: string; code: string }> };
 
 const resolve = async (params: Params['params']): Promise<Directory> => getDirectory(decodeURIComponent((await params).code)) ?? notFound();
 
@@ -24,28 +29,29 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 export default async function DirectoryPage({ params }: Params) {
   const [dir, res] = await Promise.all([resolve(params), getCommunities()]);
-  const chrome = <Chrome active={dir.code} pageNameIsHeading pageName={<Link href={directoryListPath(dir.code)}>directories</Link>} />;
+  const old = (await params).ui === 'old';
+  const chrome = <Chrome old={old} active={dir.code} pageNameIsHeading pageName={<Link href={directoryListPath(dir.code)}>directories</Link>} />;
 
   // Without the API every candidate would read "not archived yet".
   if (!res) {
     return (
-      <>
+      <ArchiveShell old={old}>
         {chrome}
-        <div className={layout.content}>
+        <div className={`${layout.content} archive-page`}>
           <ApiDown />
         </div>
-      </>
+      </ArchiveShell>
     );
   }
 
   const communities = new Map(res.communities.map((c) => [c.address, c]));
   return (
-    <>
+    <ArchiveShell old={old}>
       {chrome}
-      <div className={layout.content}>
-        <div className={layout.sidebar}>
+      <div className={`${layout.content} archive-page`}>
+        <div className={`${layout.sidebar} rail`}>
           <Sidebar>
-            <SidebarSearch />
+            <SidebarSearch old={old} />
             <LargeButton href={seeditCodeUrl(dir.code)}>Open in Seedit</LargeButton>
             <DirectoryTitleBox dir={dir} communities={communities} />
           </Sidebar>
@@ -55,6 +61,6 @@ export default async function DirectoryPage({ params }: Params) {
           <DirectoryCandidates directory={dir} communities={communities} />
         </div>
       </div>
-    </>
+    </ArchiveShell>
   );
 }

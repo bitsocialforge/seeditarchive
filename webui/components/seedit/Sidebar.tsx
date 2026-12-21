@@ -1,3 +1,4 @@
+import { isOldInterface } from '@/lib/interface';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { archivedBoards, codePath, type Directory, directoryForAddress, directoryListPath } from '@/lib/directories';
@@ -12,14 +13,15 @@ import { Markdown } from './Markdown';
 
 /** Seedit's sidebar column (src/components/sidebar/sidebar.tsx), floated right at 300px. */
 export function Sidebar({ children }: { children: ReactNode }) {
-  return <div className={styles.sidebar}>{children}</div>;
+  return <div className={`${styles.sidebar} rail-inner`}>{children}</div>;
 }
 
 /**
  * Seedit's compact SearchBar as a native GET form. Seedit's focus-only
  * options box is left out, along with the -47px offset that compensates for it.
  */
-export function SidebarSearch({ defaultValue = '' }: { defaultValue?: string }) {
+export async function SidebarSearch({ defaultValue = '', old }: { defaultValue?: string; old?: boolean }) {
+  if (!(old ?? await isOldInterface())) return null;
   return (
     <div className={`${styles.searchBarWrapper} ${ax.sidebarSearch} header-search`}>
       <div className={searchBar.searchBarWrapper}>
@@ -48,9 +50,9 @@ export function SidebarSearch({ defaultValue = '' }: { defaultValue?: string }) 
  */
 export function LargeButton({ href, children }: { href: string; children: ReactNode }) {
   const button = (
-    <div className={styles.largeButton}>
+    <div className={`${styles.largeButton} live-link`}>
       {children}
-      <div className={styles.nub} />
+      <div className={`${styles.nub} nub`} />
     </div>
   );
   return href.startsWith('/') ? (
@@ -71,7 +73,7 @@ export function LargeButton({ href, children }: { href: string; children: ReactN
  */
 export function MobileLargeButton({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <div className={ax.mobileOnly}>
+    <div className={`${ax.mobileOnly} mobile-action`}>
       <LargeButton href={href}>{children}</LargeButton>
     </div>
   );
@@ -84,7 +86,7 @@ export function PostInfo({ post }: { post: Comment }) {
   const percentage = total > 0 ? Math.round((post.upvote_count / total) * 100) : 0;
   const shareUrl = `${siteUrl}${postPath(post.cid)}`;
   return (
-    <div className={styles.postInfo}>
+    <div className={`${styles.postInfo} post-info`}>
       <div className={styles.postDate}>
         <span title={utcTimestamp(post.timestamp)}>this post was submitted on {formattedDate(post.timestamp)}</span>
       </div>
@@ -103,7 +105,7 @@ export function PostInfo({ post }: { post: Comment }) {
 export function CommunityTitleBox({ community, address }: { community: Community | null; address: string }) {
   const route = directoryForAddress(address);
   return (
-    <div className={styles.titleBox}>
+    <div className={`${styles.titleBox} about-box`}>
       <Link className={styles.title} href={communityPath(address)}>
         {getDisplayAddress(address)}
       </Link>
@@ -125,13 +127,13 @@ export function CommunityTitleBox({ community, address }: { community: Community
               <strong>{community.title}</strong>
             </div>
           ) : null}
-          <div className={styles.description}>
+          <div className={`${styles.description} about-text`}>
             <Markdown content={community.description} />
           </div>
         </div>
       ) : null}
       {community ? (
-        <div className={`${styles.bottom} ${ax.titleBoxBottom}`}>
+        <div className={`${styles.bottom} about-footer ${ax.titleBoxBottom}`}>
           <span title={utcTimestamp(community.added_at)}>archived since {formattedDate(community.added_at)}</span>
           {community.last_indexed_at ? <span className={styles.age}>last indexed {timeAgo(community.last_indexed_at)}</span> : null}
         </div>
@@ -143,11 +145,11 @@ export function CommunityTitleBox({ community, address }: { community: Community
 /** The archive's own title box, in place of Seedit's submit/create buttons on the front page. */
 export function ArchiveTitleBox({ health }: { health: Health | null }) {
   return (
-    <div className={styles.titleBox}>
+    <div className={`${styles.titleBox} about-box`}>
       <Link className={styles.title} href="/">
         {siteName}
       </Link>
-      <div className={styles.description}>
+      <div className={`${styles.description} about-text`}>
         <p className={ax.paragraph}>
           A permanent, read-only archive of public{' '}
           <a href="https://seedit.app" {...SEEDIT_LINK} className={ax.inlineLink}>
@@ -157,13 +159,15 @@ export function ArchiveTitleBox({ health }: { health: Health | null }) {
         </p>
       </div>
       {health ? (
-        <div className={`${styles.descriptionTitle} ${ax.stats}`}>
-          <strong>{health.communities}</strong> {health.communities === 1 ? 'community' : 'communities'} ·{' '}
-          <strong>{health.posts}</strong> {health.posts === 1 ? 'post' : 'posts'} · <strong>{health.replies}</strong>{' '}
-          {health.replies === 1 ? 'reply' : 'replies'}
+        <div className={`${styles.descriptionTitle} ${ax.stats} archive-stats`}>
+          <span><strong>{health.communities.toLocaleString('en')}</strong> {health.communities === 1 ? 'community' : 'communities'}</span>
+          <span aria-hidden> · </span>
+          <span><strong>{health.posts.toLocaleString('en')}</strong> {health.posts === 1 ? 'post' : 'posts'}</span>
+          <span aria-hidden> · </span>
+          <span><strong>{health.replies.toLocaleString('en')}</strong> {health.replies === 1 ? 'reply' : 'replies'}</span>
         </div>
       ) : null}
-      <div className={`${styles.bottom} ${ax.titleBoxBottom}`}>
+      <div className={`${styles.bottom} about-footer ${ax.titleBoxBottom}`}>
         <Link href="/legal">about this archive</Link>
         {health?.lastIndexedAt ? (
           <span className={styles.age} title={utcTimestamp(health.lastIndexedAt)}>
@@ -179,7 +183,7 @@ export function ArchiveTitleBox({ health }: { health: Health | null }) {
 export function CommunityList({ communities, active }: { communities: Community[]; active?: string }) {
   if (communities.length === 0) return null;
   return (
-    <div className={styles.list}>
+    <div className={`${styles.list} community-box`}>
       <div className={styles.listTitle}>communities</div>
       <ul className={`${styles.listContent} ${styles.modsList} community-list`}>
         {communities.map((community) => (
@@ -198,7 +202,7 @@ export function CommunityList({ communities, active }: { communities: Community[
 /** Seedit's sprout illustration with its two taglines. */
 export function SidebarSubtitles() {
   return (
-    <div className={styles.communitySubtitles}>
+    <div className={`${styles.communitySubtitles} taglines`}>
       <span className={styles.createCommunityImage}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/assets/sprout/sprout-2.png" alt="" loading="lazy" />
@@ -219,7 +223,7 @@ export function DirectoryTitleBox({ dir, communities }: { dir: Directory; commun
   const all = archivedBoards(dir);
   const posts = all.reduce((sum, address) => sum + (communities.get(address)?.post_count ?? 0), 0);
   return (
-    <div className={styles.titleBox}>
+    <div className={`${styles.titleBox} about-box`}>
       <Link className={styles.title} href={codePath(dir.code)}>
         s/{dir.code}
       </Link>
@@ -230,9 +234,9 @@ export function DirectoryTitleBox({ dir, communities }: { dir: Directory; commun
         <div className={styles.descriptionTitle}>
           <strong>{dir.title}</strong>
         </div>
-        {dir.description ? <div className={styles.description}>{dir.description}</div> : null}
+        {dir.description ? <div className={`${styles.description} about-text`}>{dir.description}</div> : null}
       </div>
-      <div className={`${styles.bottom} ${ax.titleBoxBottom}`}>
+      <div className={`${styles.bottom} about-footer ${ax.titleBoxBottom}`}>
         {winner ? (
           <span>
             current winner: <Link href={communityPath(winner)}>s/{getShortDisplayAddress(winner)}</Link>

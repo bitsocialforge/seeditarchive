@@ -1,3 +1,4 @@
+import { ArchiveShell } from '@/components/ArchiveShell';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Chrome } from '@/components/seedit/Chrome';
@@ -106,7 +107,7 @@ function ThreadSidebar({
   seedit: ReturnType<typeof seeditLink>;
 }) {
   return (
-    <div className={view.sidebar}>
+    <div className={`${view.sidebar} rail`}>
       <Sidebar>
         <SidebarSearch />
         {op ? <PostInfo post={op} /> : null}
@@ -131,10 +132,10 @@ function ReplyAreaHeader({ comment, replyCount, sort }: { comment: Comment; repl
   }
   return (
     <>
-      <div className={view.repliesTitle}>
+      <div className={`${view.repliesTitle} reply-heading`}>
         <h2 className={`${view.title} ${ax.repliesHeading}`}>{commentsTitle(replyCount)}</h2>
       </div>
-      <div className={`${view.menuArea} ${ax.menuVisible}`}>
+      <div className={`${view.menuArea} reply-menu ${ax.menuVisible}`}>
         <SortMenu path={postPath(comment.cid)} selected={sort} />
       </div>
     </>
@@ -156,10 +157,10 @@ export default async function ThreadPage({ params, searchParams }: Params) {
 
   if (thread === null) {
     return (
-      <>
+      <ArchiveShell>
         <Chrome />
         <NotFoundView />
-      </>
+      </ArchiveShell>
     );
   }
 
@@ -177,28 +178,30 @@ export default async function ThreadPage({ params, searchParams }: Params) {
   const seedit = seeditLink(comment);
 
   return (
-    <>
+    <ArchiveShell>
       <Chrome
         active={address}
         pageName={<Link href={communityPath(address)}>{community?.title || getShortDisplayAddress(address) || address}</Link>}
         tabs={[{ label: 'comments', href: postPath(op?.cid ?? comment.cid), selected: true }]}
       />
-      <div className={view.content}>
+      <div className={`${view.content} archive-page`}>
         <ThreadSidebar op={op} comment={comment} community={community} seedit={seedit} />
-        {locked ? (
-          <div className={view.lockedInfobar}>
-            <div className={view.lockedInfobarText}>This post is {locked}.</div>
-          </div>
-        ) : null}
-        {op ? <PostRow post={op} isPostPage showCommunity /> : null}
-        <MobileLargeButton href={seedit.href}>{seedit.label}</MobileLargeButton>
-        <div className={view.replyArea}>
-          <ReplyAreaHeader comment={comment} replyCount={op?.reply_count ?? replies.length} sort={sort} />
-          <div className={view.replies}>
-            <ReplyList comment={comment} op={op} tree={tree} />
+        <div className="thread-column">
+          {locked ? (
+            <div className={`${view.lockedInfobar} thread-info`}>
+              <div className={view.lockedInfobarText}>This post is {locked}.</div>
+            </div>
+          ) : null}
+          {op ? <PostRow post={op} isPostPage showCommunity /> : null}
+          <MobileLargeButton href={seedit.href}>{seedit.label}</MobileLargeButton>
+          <div className={view.replyArea}>
+            <ReplyAreaHeader comment={comment} replyCount={op?.reply_count ?? replies.length} sort={sort} />
+            <div className={view.replies}>
+              <ReplyList comment={comment} op={op} tree={tree} />
+            </div>
           </div>
         </div>
       </div>
-    </>
+    </ArchiveShell>
   );
 }

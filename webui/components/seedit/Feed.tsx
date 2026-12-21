@@ -16,7 +16,7 @@ export function EmptyFeedMessage({ children = "There doesn't seem to be anything
 /** Seedit's "links from:" menu for the top sort (src/components/top-time-filter). */
 export function TopTimeFilter({ selected, hrefFor }: { selected: TimeFilter; hrefFor: (time: TimeFilter) => string }) {
   return (
-    <div className={topTimeFilter.menuArea}>
+    <div className={`${topTimeFilter.menuArea} time-filter`}>
       <span>links from:</span>
       <details className={topTimeFilter.dropdown}>
         <summary>{TIME_LABELS[selected]}</summary>
@@ -79,7 +79,7 @@ export function Feed({ posts, basePath, state, total, pageSize, showCommunity, e
       {posts.map((post, index) => (
         <PostRow key={post.cid} post={post} rank={offset + index + 1} showCommunity={showCommunity} />
       ))}
-      <div className={feedFooter.footer}>
+      <div className={`${feedFooter.footer} feed-end`}>
         {posts.length === 0 ? <EmptyFeedMessage>{emptyMessage}</EmptyFeedMessage> : null}
         <Pagination prevHref={prevHref} nextHref={nextHref} />
       </div>

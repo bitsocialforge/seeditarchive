@@ -1,3 +1,4 @@
+import { ArchiveShell } from '@/components/ArchiveShell';
 import type { Metadata } from 'next';
 import { EmptyState } from '@/components/EmptyState';
 import { ApiDown } from '@/components/Notice';
@@ -34,32 +35,32 @@ export default async function Home({ searchParams }: Props) {
   // A failed community list is an outage too, not an archive with nothing configured.
   if (!health || !communitiesRes) {
     return (
-      <>
+      <ArchiveShell>
         {chrome}
-        <div className={layout.content}>
+        <div className={`${layout.content} archive-page`}>
           <ApiDown />
         </div>
-      </>
+      </ArchiveShell>
     );
   }
 
   const { communities } = communitiesRes;
   if (communities.length === 0) {
     return (
-      <>
+      <ArchiveShell>
         <Chrome active="home" />
         <EmptyState />
-      </>
+      </ArchiveShell>
     );
   }
 
   const page = await getPosts(feedApiQuery(state));
 
   return (
-    <>
+    <ArchiveShell>
       {chrome}
-      <div className={layout.content}>
-        <div className={layout.sidebar}>
+      <div className={`${layout.content} archive-page`}>
+        <div className={`${layout.sidebar} rail`}>
           <Sidebar>
             <SidebarSearch />
             <LargeButton href="https://seedit.app">Browse live on Seedit</LargeButton>
@@ -91,6 +92,6 @@ export default async function Home({ searchParams }: Props) {
           )}
         </div>
       </div>
-    </>
+    </ArchiveShell>
   );
 }

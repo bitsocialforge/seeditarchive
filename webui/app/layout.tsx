@@ -2,11 +2,10 @@ import type { Metadata } from 'next';
 import { Analytics } from '@vercel/analytics/next';
 import type { ReactNode } from 'react';
 import './globals.css';
+import '../styles/modern.css';
 import { DevTools } from '@/components/DevTools';
 import { PerfBoundary } from '@/components/PerfBoundary';
-import { SiteFooter } from '@/components/SiteFooter';
 import { siteName, siteTitle, siteUrl } from '@/lib/site';
-import app from '@/styles/seedit/app.module.css';
 
 const description = 'The permanent public archive and search engine for Seedit communities.';
 
@@ -27,12 +26,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en">
       <body className="light">
         <DevTools />
-        <PerfBoundary>
-          <div className={`${app.app} light`}>
-            {children}
-            <SiteFooter />
-          </div>
-        </PerfBoundary>
+        <PerfBoundary>{children}</PerfBoundary>
         <Analytics />
       </body>
     </html>

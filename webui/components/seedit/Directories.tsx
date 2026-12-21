@@ -17,7 +17,7 @@ import dir from '@/styles/seedit/views/directory-vote.module.css';
 
 const Tags = ({ tags }: { tags?: string[] }) =>
   tags?.length ? (
-    <div className={dir.directoryTags}>
+    <div className={`${dir.directoryTags} directory-tags`}>
       {tags.map((tag) => (
         <span key={tag}>{tag}</span>
       ))}
@@ -36,18 +36,18 @@ function DirectoryIndexRow({ directory, communities }: { directory: Directory; c
   const all = archivedBoards(directory);
   const posts = all.reduce((sum, address) => sum + (communities.get(address)?.post_count ?? 0), 0);
   return (
-    <li className={dir.directoryRow}>
+    <li className={`${dir.directoryRow} directory-row`}>
       <div className={dir.directoryMidcol} />
       <div className={dir.directoryEntry}>
-        <div className={dir.directoryTitle}>
+        <div className={`${dir.directoryTitle} directory-title`}>
           <Link href={directoryListPath(directory.code)}>
             s/{directory.code}
             <span className={dir.directoryName}>: {directory.title}</span>
           </Link>
         </div>
-        {directory.description ? <p className={dir.directoryDescription}>{directory.description}</p> : null}
+        {directory.description ? <p className={`${dir.directoryDescription} directory-description`}>{directory.description}</p> : null}
         <Tags tags={directory.tags} />
-        <div className={dir.directoryTagline}>
+        <div className={`${dir.directoryTagline} directory-meta`}>
           {winner ? (
             <span className={dir.directoryWinner}>
               <span className={dir.directoryWinnerLabel}>current winner:</span>{' '}
@@ -71,14 +71,14 @@ function DirectoryIndexRow({ directory, communities }: { directory: Directory; c
 export function DirectoryIndex({ directories, communities }: { directories: Directory[]; communities: Map<string, Community> }) {
   return (
     <>
-      <div className={dir.directoryHeading}>
+      <div className={`${dir.directoryHeading} directory-heading`}>
         <span className={dir.directoryHeadingTitle}>directories</span>
         <p className={dir.directoryHeadingDescription}>
           Seedit&apos;s short routes. Communities compete for each one, and Seedit opens the route on the top-ranked candidate. The
           archive keeps posts from every candidate, past and present.
         </p>
       </div>
-      <ul className={dir.directoryIndex} role="list">
+      <ul className={`${dir.directoryIndex} directory-index`} role="list">
         {directories.map((directory) => (
           <DirectoryIndexRow key={directory.code} directory={directory} communities={communities} />
         ))}
@@ -90,7 +90,7 @@ export function DirectoryIndex({ directories, communities }: { directories: Dire
 /** One candidate, as Seedit's CommunityItem, with archive facts in place of members and votes. */
 function Candidate({ address, rank, community, left }: { address: string; rank?: number; community?: Community; left: boolean }) {
   return (
-    <div className={styles.community}>
+    <div className={`${styles.community} candidate`}>
       <div className={styles.row}>
         <div className={`${styles.rank} ${ax.desktopOnly}`}>{rank ?? '–'}</div>
         <div className={styles.entry}>
@@ -132,7 +132,7 @@ function Candidate({ address, rank, community, left }: { address: string; rank?:
 export function DirectoryCandidates({ directory, communities }: { directory: Directory; communities: Map<string, Community> }) {
   return (
     <>
-      <div className={dir.directoryHeading}>
+      <div className={`${dir.directoryHeading} directory-heading`}>
         <Link className={dir.directoryBackLink} href={DIRECTORY_INDEX_PATH}>
           ← back to all directories
         </Link>

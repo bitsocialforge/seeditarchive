@@ -88,6 +88,38 @@ const config: PerfConfig = {
             await page.getByRole('link', { name: threadTitle, exact: true }).waitFor();
             await waitForHydration(page);
           }, documentHydrationBudget, { navigation: true });
+
+          // Outside the measured search phase, exercise both server-rendered interfaces
+          // on the same non-default URL and verify the preference survives a fresh request.
+          for (const mode of ['Old school', 'Modern']) {
+            await page.getByRole('button', { name: 'Settings', exact: true }).click();
+            await page.getByRole('button', { name: mode, exact: true }).click();
+            const shell = page.locator(mode === 'Modern' ? '.modern' : '.classic');
+            await shell.waitFor();
+            await page.reload();
+            await shell.waitFor();
+            assert.equal(page.url(), `${origin}/search?q=needle`);
+            assert.equal(await page.getByLabel('Search the archive').inputValue(), 'needle');
+            await expectPosts(page, 1);
+
+            // The directory index and candidate routes have separate cached variants.
+            for (const path of ['/communities/directories', '/communities/directories/news']) {
+              const variant = mode === 'Modern' ? 'modern' : 'old';
+              const direct = await page.request.get(origin + '/ui/' + variant + path, { maxRedirects: 0 });
+              assert.equal(direct.status(), 308);
+              assert.equal(new URL(direct.headers().location!, origin).pathname, path);
+              const response = await page.request.get(origin + path);
+              assert.equal(response.status(), 200);
+              assert.ok((await response.text()).includes(mode === 'Modern' ? 'light modern' : 'light classic'));
+            }
+          }
+          await page.goto(origin + '/c/missing-thread');
+          await page.getByRole('heading', { name: 'page not found', exact: true }).waitFor();
+          assert.equal(await page.locator('.page-heading').count(), 0);
+
+          const missing = await page.request.get(origin + '/missing-archive-page');
+          assert.equal(missing.status(), 404);
+          assert.match(await missing.text(), /<footer\b/);
         },
       },
     ],

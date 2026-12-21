@@ -1,3 +1,4 @@
+import { ArchiveShell } from '@/components/ArchiveShell';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { permanentRedirect } from 'next/navigation';
@@ -57,19 +58,19 @@ export default async function CodePage({ params, searchParams }: Params) {
   const page = boards.length > 0 ? await mergedFeed(boards, state) : { posts: [], total: 0 };
 
   return (
-    <>
+    <ArchiveShell>
       <Chrome
         active={dir.code}
         pageNameIsHeading
         pageName={<Link href={basePath}>{dir.title}</Link>}
         tabs={feedTabs(basePath, state)}
       />
-      <div className={layout.content}>
+      <div className={`${layout.content} archive-page`}>
         {page === null ? (
           <ApiDown />
         ) : (
           <>
-            <div className={layout.sidebar}>
+            <div className={`${layout.sidebar} rail`}>
               <Sidebar>
                 <SidebarSearch />
                 <LargeButton href={seeditCodeUrl(dir.code)}>Open in Seedit</LargeButton>
@@ -92,6 +93,6 @@ export default async function CodePage({ params, searchParams }: Params) {
           </>
         )}
       </div>
-    </>
+    </ArchiveShell>
   );
 }

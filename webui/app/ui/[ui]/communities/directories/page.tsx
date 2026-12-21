@@ -1,3 +1,4 @@
+import { ArchiveShell } from '@/components/ArchiveShell';
 import type { Metadata } from 'next';
 import { PHASE_PRODUCTION_BUILD } from 'next/constants';
 import Link from 'next/link';
@@ -17,9 +18,10 @@ export const metadata: Metadata = {
   alternates: { canonical: DIRECTORY_INDEX_PATH },
 };
 
-export default async function DirectoriesPage() {
+export default async function DirectoriesPage({ params }: { params: Promise<{ ui: string }> }) {
   const res = await getCommunities();
-  const chrome = <Chrome pageNameIsHeading pageName={<Link href={DIRECTORY_INDEX_PATH}>directories</Link>} />;
+  const old = (await params).ui === 'old';
+  const chrome = <Chrome old={old} pageNameIsHeading pageName={<Link href={DIRECTORY_INDEX_PATH}>directories</Link>} />;
 
   // Without the API every route would read "0 posts archived". This page is cached and a failed
   // regeneration keeps the last good one, so only a build without the API (or dev) shows the notice.
@@ -28,23 +30,23 @@ export default async function DirectoriesPage() {
       throw new Error('Indexer API unreachable: keeping the cached directory index');
     }
     return (
-      <>
+      <ArchiveShell old={old}>
         {chrome}
-        <div className={layout.content}>
+        <div className={`${layout.content} archive-page`}>
           <ApiDown />
         </div>
-      </>
+      </ArchiveShell>
     );
   }
 
   const { communities } = res;
   return (
-    <>
+    <ArchiveShell old={old}>
       {chrome}
-      <div className={layout.content}>
-        <div className={layout.sidebar}>
+      <div className={`${layout.content} archive-page`}>
+        <div className={`${layout.sidebar} rail`}>
           <Sidebar>
-            <SidebarSearch />
+            <SidebarSearch old={old} />
             <CommunityList communities={communities} />
           </Sidebar>
         </div>
@@ -52,6 +54,6 @@ export default async function DirectoriesPage() {
           <DirectoryIndex directories={directories} communities={new Map(communities.map((c) => [c.address, c]))} />
         </div>
       </div>
-    </>
+    </ArchiveShell>
   );
 }

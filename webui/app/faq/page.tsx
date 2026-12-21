@@ -1,3 +1,4 @@
+import { ArchiveShell } from '@/components/ArchiveShell';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Chrome } from '@/components/seedit/Chrome';
@@ -212,9 +213,9 @@ export default async function FaqPage() {
   const manifest = await getSnapshotManifest();
   // Seedit's static-page (about/FAQ) layout: its wiki-style prose column.
   return (
-    <>
+    <ArchiveShell>
       <Chrome pageNameIsHeading pageName={<span className={header.lowercase}>FAQ</span>} />
-      <div className={staticPage.content}>
+      <div className={`${staticPage.content} document-page`}>
         <article className={`${staticPage.about} ${ax.legal} ${ax.faq}`}>
           <Toc />
           <p>Downloading {siteName} and running your own copy.</p>
@@ -222,6 +223,6 @@ export default async function FaqPage() {
           <RunYourOwn />
         </article>
       </div>
-    </>
+    </ArchiveShell>
   );
 }

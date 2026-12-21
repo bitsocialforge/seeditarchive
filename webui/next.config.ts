@@ -4,7 +4,28 @@ import type { NextConfig } from 'next';
 
 const profiling = process.env.NEXT_PUBLIC_REACT_PERF === '1';
 
+const directoryRoutes = ['/communities/directories', '/communities/directories/:code'];
+
 const nextConfig: NextConfig = {
+  // Only the canonical URLs should be addressable. Redirects run before rewrites.
+  async redirects() {
+    return directoryRoutes.map((destination) => ({
+      source: '/ui/:ui(modern|old)' + destination,
+      destination,
+      permanent: true,
+    }));
+  },
+  // Shared proxies see the public URL before Next chooses the cached variant.
+  async headers() {
+    return directoryRoutes.map((source) => ({ source, headers: [{ key: 'Cache-Control', value: 'private, no-store' }] }));
+  },
+  // Keep the public directory URLs stable and cache both interfaces independently.
+  async rewrites() {
+    return directoryRoutes.flatMap((source) => [
+      { source, has: [{ type: 'cookie', key: 'seeditarchive-ui', value: 'old' }], destination: '/ui/old' + source },
+      { source, destination: '/ui/modern' + source },
+    ]);
+  },
   // Profiling output never replaces deployable production output.
   distDir: process.env.REACT_PERF_SCENARIO === '1' ? '.next-perf-dev' : profiling ? '.next-perf' : '.next',
   reactProductionProfiling: profiling,

@@ -1,3 +1,4 @@
+import { ArchiveShell } from '@/components/ArchiveShell';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Chrome } from '@/components/seedit/Chrome';
@@ -20,9 +21,9 @@ export const metadata: Metadata = {
 export default function LegalPage() {
   // Seedit's static-page (about/FAQ) layout: its wiki-style prose column.
   return (
-    <>
+    <ArchiveShell>
       <Chrome pageNameIsHeading pageName={<span className={header.lowercase}>Legal</span>} />
-      <div className={staticPage.content}>
+      <div className={`${staticPage.content} document-page`}>
         <article className={`${staticPage.about} ${ax.legal}`}>
           <p>Archive policy for this instance.</p>
 
@@ -107,6 +108,6 @@ export default function LegalPage() {
           </section>
         </article>
       </div>
-    </>
+    </ArchiveShell>
   );
 }
