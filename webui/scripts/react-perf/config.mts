@@ -104,6 +104,10 @@ const config: PerfConfig = {
 
             // The directory index and candidate routes have separate cached variants.
             for (const path of ['/communities/directories', '/communities/directories/news']) {
+              const variant = mode === 'Modern' ? 'modern' : 'old';
+              const direct = await page.request.get(origin + '/ui/' + variant + path, { maxRedirects: 0 });
+              assert.equal(direct.status(), 308);
+              assert.equal(new URL(direct.headers().location!, origin).pathname, path);
               const response = await page.request.get(origin + path);
               assert.equal(response.status(), 200);
               assert.ok((await response.text()).includes(mode === 'Modern' ? 'light modern' : 'light classic'));

@@ -7,6 +7,14 @@ const profiling = process.env.NEXT_PUBLIC_REACT_PERF === '1';
 const directoryRoutes = ['/communities/directories', '/communities/directories/:code'];
 
 const nextConfig: NextConfig = {
+  // Only the canonical URLs should be addressable. Redirects run before rewrites.
+  async redirects() {
+    return directoryRoutes.map((destination) => ({
+      source: '/ui/:ui(modern|old)' + destination,
+      destination,
+      permanent: true,
+    }));
+  },
   // Shared proxies see the public URL before Next chooses the cached variant.
   async headers() {
     return directoryRoutes.map((source) => ({ source, headers: [{ key: 'Cache-Control', value: 'private, no-store' }] }));
