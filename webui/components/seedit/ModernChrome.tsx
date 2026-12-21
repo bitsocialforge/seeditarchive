@@ -71,18 +71,20 @@ export function ModernChrome({ active, pageName, pageNameIsHeading, tabs = [], s
       </header>
       <nav className="topics" aria-label="Archive">{navigation}</nav>
       <nav className="topics" id="browse" popover="auto" aria-label="Browse archive">{navigation}<CommunityLinks /></nav>
-      <div className="page-heading">
-        <Heading>{pageName || 'All posts'}</Heading>
-        {tabs.length > 1 && (
-          <nav aria-label="Sort posts">
-            {tabs.map(({ label, selected, href }) => (
-              <Link key={label} href={href} aria-current={selected ? 'page' : undefined}>
-                {label === 'comments' ? 'Most commented' : label}
-              </Link>
-            ))}
-          </nav>
-        )}
-      </div>
+      {(pageName || active === 'home') && (
+        <div className="page-heading">
+          <Heading>{pageName || 'All posts'}</Heading>
+          {tabs.length > 1 && (
+            <nav aria-label="Sort posts">
+              {tabs.map(({ label, selected, href }) => (
+                <Link key={label} href={href} aria-current={selected ? 'page' : undefined}>
+                  {label === 'comments' ? 'Most commented' : label}
+                </Link>
+              ))}
+            </nav>
+          )}
+        </div>
+      )}
     </>
   );
 }

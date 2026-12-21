@@ -109,6 +109,10 @@ const config: PerfConfig = {
               assert.ok((await response.text()).includes(mode === 'Modern' ? 'light modern' : 'light classic'));
             }
           }
+          await page.goto(origin + '/c/missing-thread');
+          await page.getByRole('heading', { name: 'page not found', exact: true }).waitFor();
+          assert.equal(await page.locator('.page-heading').count(), 0);
+
           const missing = await page.request.get(origin + '/missing-archive-page');
           assert.equal(missing.status(), 404);
           assert.match(await missing.text(), /<footer\b/);
