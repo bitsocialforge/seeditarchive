@@ -1,3 +1,4 @@
+import { ArchiveShell } from '@/components/ArchiveShell';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Chrome } from '@/components/seedit/Chrome';
@@ -156,10 +157,10 @@ export default async function ThreadPage({ params, searchParams }: Params) {
 
   if (thread === null) {
     return (
-      <>
+      <ArchiveShell>
         <Chrome />
         <NotFoundView />
-      </>
+      </ArchiveShell>
     );
   }
 
@@ -177,7 +178,7 @@ export default async function ThreadPage({ params, searchParams }: Params) {
   const seedit = seeditLink(comment);
 
   return (
-    <>
+    <ArchiveShell>
       <Chrome
         active={address}
         pageName={<Link href={communityPath(address)}>{community?.title || getShortDisplayAddress(address) || address}</Link>}
@@ -201,6 +202,6 @@ export default async function ThreadPage({ params, searchParams }: Params) {
           </div>
         </div>
       </div>
-    </>
+    </ArchiveShell>
   );
 }

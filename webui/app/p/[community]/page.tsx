@@ -1,3 +1,4 @@
+import { ArchiveShell } from '@/components/ArchiveShell';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ApiDown } from '@/components/Notice';
@@ -59,17 +60,17 @@ export default async function CommunityPage({ params, searchParams }: Params) {
 
   if (page === null) {
     return (
-      <>
+      <ArchiveShell>
         {chrome}
         <div className={`${layout.content} archive-page`}>
           <ApiDown />
         </div>
-      </>
+      </ArchiveShell>
     );
   }
 
   return (
-    <>
+    <ArchiveShell>
       {chrome}
       <div className={`${layout.content} archive-page`}>
         <div className={`${layout.sidebar} rail`}>
@@ -93,6 +94,6 @@ export default async function CommunityPage({ params, searchParams }: Params) {
           />
         </div>
       </div>
-    </>
+    </ArchiveShell>
   );
 }

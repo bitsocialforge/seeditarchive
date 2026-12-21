@@ -1,3 +1,4 @@
+import { ArchiveShell } from '@/components/ArchiveShell';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { permanentRedirect } from 'next/navigation';
@@ -57,7 +58,7 @@ export default async function CodePage({ params, searchParams }: Params) {
   const page = boards.length > 0 ? await mergedFeed(boards, state) : { posts: [], total: 0 };
 
   return (
-    <>
+    <ArchiveShell>
       <Chrome
         active={dir.code}
         pageNameIsHeading
@@ -92,6 +93,6 @@ export default async function CodePage({ params, searchParams }: Params) {
           </>
         )}
       </div>
-    </>
+    </ArchiveShell>
   );
 }

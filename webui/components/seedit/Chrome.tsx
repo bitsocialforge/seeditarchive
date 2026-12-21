@@ -106,6 +106,7 @@ function TabItems({ tabs }: { tabs: Tab[] }) {
 }
 
 export interface ChromeProps {
+  old?: boolean;
   search?: SearchState;
   /** Top bar selection: 'home', a short route's code, or a community address. */
   active?: string;
@@ -122,7 +123,7 @@ export interface ChromeProps {
  * row in JavaScript at 640px; both are rendered here and one is hidden by CSS.
  */
 export async function Chrome(props: ChromeProps) {
-  if (!(await isOldInterface())) return <ModernChrome {...props} />;
+  if (!(props.old ?? await isOldInterface())) return <ModernChrome {...props} />;
   const { active, pageName, pageNameIsHeading = false, tabs = [] } = props;
   const PageName = pageNameIsHeading ? 'h1' : 'span';
   return (

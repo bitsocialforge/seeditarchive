@@ -377,7 +377,7 @@ function ModernPost({ view, showCommunity, isPostPage }: { view: PostView; showC
         <time dateTime={isoDate(post.timestamp)} title={utcTimestamp(post.timestamp)}>{formattedDate(post.timestamp)}</time>
       </div>
       <ModernTitle view={view} isPostPage={isPostPage} />
-      {preview && <div className="preview">{preview.length > 140 ? preview.slice(0, 140) + '…' : <Markdown content={preview} />}</div>}
+      {preview && <div className="preview" inert={preview.length > 140}><Markdown content={preview} /></div>}
       {isPostPage && view.hasExpando && <PostExpando view={view} id={`x-${post.cid}-content`} />}
       <ModernActions post={post} meta={meta} />
       {!isPostPage && expandable && (

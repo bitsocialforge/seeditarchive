@@ -20,8 +20,8 @@ export function Sidebar({ children }: { children: ReactNode }) {
  * Seedit's compact SearchBar as a native GET form. Seedit's focus-only
  * options box is left out, along with the -47px offset that compensates for it.
  */
-export async function SidebarSearch({ defaultValue = '' }: { defaultValue?: string }) {
-  if (!(await isOldInterface())) return null;
+export async function SidebarSearch({ defaultValue = '', old }: { defaultValue?: string; old?: boolean }) {
+  if (!(old ?? await isOldInterface())) return null;
   return (
     <div className={`${styles.searchBarWrapper} ${ax.sidebarSearch} header-search`}>
       <div className={searchBar.searchBarWrapper}>

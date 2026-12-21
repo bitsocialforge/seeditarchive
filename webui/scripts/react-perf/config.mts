@@ -101,6 +101,13 @@ const config: PerfConfig = {
             assert.equal(page.url(), `${origin}/search?q=needle`);
             assert.equal(await page.getByLabel('Search the archive').inputValue(), 'needle');
             await expectPosts(page, 1);
+
+            // The directory index and candidate routes have separate cached variants.
+            for (const path of ['/communities/directories', '/communities/directories/news']) {
+              const response = await page.request.get(origin + path);
+              assert.equal(response.status(), 200);
+              assert.ok((await response.text()).includes(mode === 'Modern' ? 'light modern' : 'light classic'));
+            }
           }
         },
       },

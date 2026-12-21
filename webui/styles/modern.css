@@ -238,6 +238,7 @@
   color: var(--text-info);
 }
 .preview { overflow: hidden; }
+.preview[inert] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; max-height: 4.5em; }
 .modern .read-post[open] summary span:first-child, .modern .read-post:not([open]) summary span:last-child { display: none; }
 .modern .search-result .placeholder-thumb { display: none; }
 .modern .search-result:has(.placeholder-thumb) { display: block; }

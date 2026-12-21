@@ -5,6 +5,13 @@ import type { NextConfig } from 'next';
 const profiling = process.env.NEXT_PUBLIC_REACT_PERF === '1';
 
 const nextConfig: NextConfig = {
+  // Keep the public directory URLs stable and cache both interfaces independently.
+  async rewrites() {
+    return ['/communities/directories', '/communities/directories/:code'].flatMap((source) => [
+      { source, has: [{ type: 'cookie', key: 'seeditarchive-ui', value: 'old' }], destination: '/ui/old' + source },
+      { source, destination: '/ui/modern' + source },
+    ]);
+  },
   // Profiling output never replaces deployable production output.
   distDir: process.env.REACT_PERF_SCENARIO === '1' ? '.next-perf-dev' : profiling ? '.next-perf' : '.next',
   reactProductionProfiling: profiling,

@@ -1,3 +1,4 @@
+import { ArchiveShell } from '@/components/ArchiveShell';
 import type { Metadata } from 'next';
 import { ApiDown } from '@/components/Notice';
 import { Chrome } from '@/components/seedit/Chrome';
@@ -31,7 +32,7 @@ export default async function SearchPage({ searchParams }: SearchParams) {
   const apiDown = state.query !== '' && result === null;
 
   return (
-    <>
+    <ArchiveShell>
       <Chrome search={state} pageNameIsHeading pageName={<span className={header.lowercase}>search results</span>} />
       <div className={`${layout.content} archive-page`}>
         <div className={`${layout.sidebar} rail`}>
@@ -51,6 +52,6 @@ export default async function SearchPage({ searchParams }: SearchParams) {
           ) : null}
         </div>
       </div>
-    </>
+    </ArchiveShell>
   );
 }
