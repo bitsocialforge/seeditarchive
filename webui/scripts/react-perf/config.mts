@@ -109,6 +109,9 @@ const config: PerfConfig = {
               assert.ok((await response.text()).includes(mode === 'Modern' ? 'light modern' : 'light classic'));
             }
           }
+          const missing = await page.request.get(origin + '/missing-archive-page');
+          assert.equal(missing.status(), 404);
+          assert.match(await missing.text(), /<footer\b/);
         },
       },
     ],
